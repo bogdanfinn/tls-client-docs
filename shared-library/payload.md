@@ -43,7 +43,8 @@ This page shows once the full possible request payload against the shared librar
   "withDebug": false,
   "withCustomCookieJar": false,
   "withoutCookieJar": false,
-  "withRandomTLSExtensionOrder": false
+  "withRandomTLSExtensionOrder": false,
+  "withBandwidthTracker": false
 }
 ```
 
@@ -67,6 +68,7 @@ This page shows once the full possible request payload against the shared librar
 * When you set `withProtocolRacing` to `true` the client will race HTTP/3 (QUIC) and HTTP/2 (TCP) connections in parallel, similar to Chrome's "Happy Eyeballs" approach. Cannot be used together with `forceHttp1` or `disableHttp3`. If you also set a `proxyUrl` it has to be a `socks5://` or `socks5h://` proxy that supports UDP ASSOCIATE, since only SOCKS5 can tunnel the UDP traffic HTTP/3 needs. Any other proxy scheme is rejected with an error.
 * When you set `disableSessionTickets` to `true` the client does not cache TLS session tickets and never resumes a TLS session, so every connection performs a full handshake. Only profiles that support session resumption (those sending a PSK extension) are affected.
 * When you set `withCustomCookieJar` to `true` a custom TLS-Client cookie jar will be used which is more suited for certain use cases. Otherwise the default Go cookie jar is used.
+* When you set `withBandwidthTracker` to `true` the response carries a `bandwidth` object with the bytes this request downloaded and uploaded and the totals of the session (see [Response](response.md)). Since version 1.19.0. With a `sessionId` it has to be set on the request that creates the session, since the tracker is part of the client.
 
 The `supportedSignatureAlgorithms` list of a custom TLS client additionally accepts `MLDSA44`, `MLDSA65`, `MLDSA87` and `GREASE`, which the Chrome 150 and Chrome 152 profiles use. `GREASE` is replaced with a value drawn from the connection's seed, so it changes per connection just like the built in profiles.
 

@@ -35,7 +35,9 @@ Sometimes people are confused when to write header keys all lowercase and when t
 
 ### Query Encoding
 
-Since version 1.18.1 bytes that are not allowed unencoded in a URL query, for example a space, control characters or non-ASCII characters, are percent-encoded before the request is sent, as browsers do. Go's `url.Parse` keeps them as they are, which broke the HTTP/1.1 request line. `%` is left alone, so already encoded queries are not encoded twice, and `+` is kept as well. This applies to HTTP/1.1, HTTP/2 and HTTP/3.
+Since version 1.18.1 bytes that browsers percent-encode in a URL query are encoded before the request is sent. Go's `url.Parse` keeps them as they are, which broke the HTTP/1.1 request line. `%` is left alone, so already encoded queries are not encoded twice, and `+` is kept as well. This applies to HTTP/1.1, HTTP/2 and HTTP/3.
+
+Since version 1.19.0 only the bytes of the query percent-encode set of the WHATWG URL Standard are encoded, the same set browsers use: control characters, space, `"`, `#`, `<`, `>` and every byte above `~` (non-ASCII). Version 1.18.1 also encoded `[`, `]`, `{`, `}`, `|`, `^`, `` ` `` and `\`, so `ids[]=1` went out as `ids%5B%5D=1`, which breaks APIs that sign the query as the browser sends it. These characters are now sent raw again. The single quote `'` stays raw as well.
 
 ### Content-Length and Transfer-Encoding
 

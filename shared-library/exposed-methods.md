@@ -6,6 +6,24 @@ The shared library exposes the following endpoints / methods you can call. The p
 
 This is the basic method you will use to do requests. For full detailed documentation about the payload please take a look at [Payload](payload.md). As you see here on other methods you have to turn the JSON Object into a JSON string before supplying it as the payload parameter.
 
+#### requestAsync(payload: string) => unsigned long long
+
+Since version 1.19.0. Starts a request like `request` and returns at once with a ticket (a number starting at 1, never 0). The payload is the same as for `request`. It is copied before the call returns, so you can free it right away.
+
+`request` blocks the calling thread until the response is in, so every request in flight costs one OS thread. With `requestAsync` and `waitNext` one thread can wait for many requests at once.
+
+#### waitNext(timeoutMs: int, ticket: \*unsigned long long) => string
+
+Since version 1.19.0. Returns the result of the next finished `requestAsync` call and writes its ticket to `ticket`. Results come back in the order the requests finish, not in the order they were started, so use the ticket to match them.
+
+* `timeoutMs` `0` only checks for a finished request and returns at once.
+* A negative `timeoutMs` waits until a request finishes.
+* A positive `timeoutMs` waits at most that many milliseconds.
+
+When no request finished in time, `waitNext` returns `NULL` and leaves `ticket` untouched. Otherwise the result is the same JSON string `request` returns, and you release it with `freeMemory` and its `"id"`.
+
+See `cffi_dist/example_python/example_async.py` for a complete example with one polling thread.
+
 #### getCookiesFromSession(payload: string) => string
 
 Get all cookies which are in the provided session for a given URL. The payload should look like this:
